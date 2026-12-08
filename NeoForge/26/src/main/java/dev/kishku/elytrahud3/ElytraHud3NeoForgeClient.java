@@ -1,11 +1,15 @@
 package dev.kishku.elytrahud3;
 
+import java.lang.reflect.Proxy;
+import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.client.gui.GuiLayer;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.common.NeoForge;
@@ -37,25 +41,48 @@ public final class ElytraHud3NeoForgeClient {
         event.registerBelow(
             VanillaGuiLayers.HOTBAR,
             Identifier.fromNamespaceAndPath(Common.MODID, "hud"),
-            (graphics, delta) -> {
-                ElytraHudConfig config = Common.CONFIG;
-                if (config == null || !config.modEnabled) {
-                    return;
+            hudLayer());
+    }
+
+    /**
+     * GuiLayer lost its DeltaTracker parameter at 26.4. This one source builds every 26.x jar, and a
+     * lambda cannot satisfy both shapes, so the layer is a proxy that takes whatever arrives.
+     */
+    private static GuiLayer hudLayer() {
+        return (GuiLayer) Proxy.newProxyInstance(GuiLayer.class.getClassLoader(), new Class<?>[] {GuiLayer.class},
+            (proxy, method, args) -> {
+                if (method.getDeclaringClass() == Object.class) {
+                    return switch (method.getName()) {
+                        case "equals" -> proxy == args[0];
+                        case "hashCode" -> System.identityHashCode(proxy);
+                        default -> Common.MODID + ":hud";
+                    };
                 }
-                ensureClient();
-                Minecraft client = Common.client;
-                if (client == null || Common.hudRenderer == null) {
-                    return;
-                }
-                var player = client.player;
-                if (player == null) {
-                    return;
-                }
-                if (!config.alwaysDisplayHud && !(player.isFallFlying() && !player.getAbilities().flying)) {
-                    return;
-                }
-                Common.hudRenderer.render(graphics, delta);
+                DeltaTracker delta = args.length > 1
+                    ? (DeltaTracker) args[1] : Minecraft.getInstance().getDeltaTracker();
+                draw((GuiGraphicsExtractor) args[0], delta);
+                return null;
             });
+    }
+
+    private static void draw(GuiGraphicsExtractor graphics, DeltaTracker delta) {
+        ElytraHudConfig config = Common.CONFIG;
+        if (config == null || !config.modEnabled) {
+            return;
+        }
+        ensureClient();
+        Minecraft client = Common.client;
+        if (client == null || Common.hudRenderer == null) {
+            return;
+        }
+        var player = client.player;
+        if (player == null) {
+            return;
+        }
+        if (!config.alwaysDisplayHud && !(player.isFallFlying() && !player.getAbilities().flying)) {
+            return;
+        }
+        Common.hudRenderer.render(graphics, delta);
     }
 
     private static void onClientTick(ClientTickEvent.Post event) {

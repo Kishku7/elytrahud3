@@ -6,6 +6,12 @@ Versioning policy is universal across all Kishku7 mods and is deliberately NOT r
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-08 (26.4 cells)
+
+### Added
+- **Minecraft 26.4 (release) support on Fabric and NeoForge.** The jars accept the whole 26.4 line.
+  NeoForge is built against 26.4.0.0-beta.
+
 ## [1.4.0] - 2026-11-24 (Fabric 26.4 cell only)
 
 ### Added

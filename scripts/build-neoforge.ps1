@@ -23,6 +23,7 @@ $matrix26 = [ordered]@{
     # a 26.3 dedicated server from the same installer boots fine. moddevgradle_version is bumped in
     # NeoForge/26/gradle.properties.
     '26.3' = @{ mc='26.3';   neo='26.3.0.6-beta';   neoRange='[26.3.0-alpha,)';  mcRange='[26.3,26.4)'; pf='97' }
+    '26.4' = @{ mc='26.4';   neo='26.4.0.0-beta';   neoRange='[26.4.0-alpha,)';  mcRange='[26.4,26.5)'; pf='104' }
 }
 if ($Only) {
     $cells = $cells | Where-Object { $Only -contains $_ }
