@@ -6,6 +6,12 @@ Versioning policy is universal across all Kishku7 mods and is deliberately NOT r
 
 ## [Unreleased]
 
+## [1.5.1] - 2026-12-11
+
+For the Minecraft 26.4 NeoForge build only. Every other build is unchanged.
+
+- Fixed: the HUD did not load on NeoForge 26.4.0.19-beta and newer, because NeoForge renamed the layer it draws into. The same jar now runs on every NeoForge 26.4 build.
+
 ## [1.5.0] - 2026-12-08 (26.4 cells)
 
 ### Added
